@@ -23,24 +23,27 @@ export default function MovieRow({
       behavior: "smooth",
     });
 
+  const arrow =
+    "glass-strong absolute top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-xl opacity-0 transition hover:scale-110 group-hover/row:opacity-100 focus-visible:opacity-100 sm:flex";
+
   return (
-    <section className="group/row relative mb-10">
-      <h2 className="mb-3 px-6 text-lg font-bold text-neutral-100 sm:px-12 sm:text-xl">
-        {title}
-      </h2>
+    <section className="group/row relative mb-6">
+      <div className="gutter mb-1 flex items-center gap-3">
+        <span className="bg-accent-gradient h-6 w-1 rounded-full" />
+        <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+          {title}
+        </h2>
+      </div>
 
       <button
         onClick={() => scroll(-1)}
-        aria-label="Scroll left"
-        className="absolute left-0 top-10 z-30 hidden h-[calc(100%-2.5rem)] w-10 items-center justify-center bg-black/50 text-3xl opacity-0 transition hover:bg-black/80 group-hover/row:opacity-100 sm:flex"
+        aria-label={`Scroll ${title} left`}
+        className={`${arrow} left-3`}
       >
         ‹
       </button>
 
-      <div
-        ref={ref}
-        className="no-scrollbar flex gap-3 overflow-x-auto scroll-smooth px-6 py-6 sm:px-12"
-      >
+      <div ref={ref} className="row-scroller no-scrollbar gutter py-6">
         {movies.map((m) => (
           <MovieCard
             key={m.MovieName}
@@ -57,8 +60,8 @@ export default function MovieRow({
 
       <button
         onClick={() => scroll(1)}
-        aria-label="Scroll right"
-        className="absolute right-0 top-10 z-30 hidden h-[calc(100%-2.5rem)] w-10 items-center justify-center bg-black/50 text-3xl opacity-0 transition hover:bg-black/80 group-hover/row:opacity-100 sm:flex"
+        aria-label={`Scroll ${title} right`}
+        className={`${arrow} right-3`}
       >
         ›
       </button>

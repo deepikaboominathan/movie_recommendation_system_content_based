@@ -24,3 +24,57 @@ export function posterStyle(genre: string) {
   const [a, b] = GENRE_COLORS[key];
   return { backgroundImage: `linear-gradient(160deg, ${a} 0%, ${b} 100%)` };
 }
+
+const MOODS: Record<string, string> = {
+  action: "explosive energy, motion blur, sparks and dust, intense red and orange tones",
+  thriller: "tense atmosphere, long shadows, cold blue-teal palette, rain-slick streets",
+  crime: "gritty noir mood, dim sodium street lights, smoke and shadow",
+  horror: "eerie fog, haunted old house at night, deep purple and black tones",
+  romance: "warm golden-hour glow, soft bokeh, monsoon rain, tender mood",
+  comedy: "bright cheerful colours, playful village festival atmosphere",
+  "sci-fi": "futuristic neon city, glowing machinery, teal and magenta light",
+  historical: "ancient temple architecture, royal palace, epic scale, warm bronze tones",
+  period: "vintage 1960s Madras streets, film-grain nostalgia, sepia and amber tones",
+  war: "smoke-filled battlefield at dawn, desaturated earthy tones",
+  sports: "stadium floodlights, dust and sweat, triumphant low-angle view",
+  political: "massive crowd, flags and banners, dramatic stage lighting",
+  biography: "intimate portrait mood, symbolic objects, soft window light",
+  fantasy: "mythical landscape, glowing mist, epic otherworldly scale",
+  adventure: "lush Western Ghats jungle, misty mountains, sense of journey",
+  family: "warm courtyard home, oil lamps, festive marigold garlands",
+  drama: "emotional, quiet, dramatic side lighting, rural Tamil Nadu landscape",
+};
+
+type SlideSource = { MovieName: string; Genre: string; Year: number };
+
+function hash(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+export function slidePrompt(movie: SlideSource): string {
+  const genres = movie.Genre.split("/")
+    .map((genre) => genre.trim())
+    .filter(Boolean);
+  const genreText = genres.join(", ") || "drama";
+  const lower = genreText.toLowerCase();
+  const moodKey = Object.keys(MOODS).find((key) => lower.includes(key)) ?? "drama";
+  const decade = Math.floor(movie.Year / 10) * 10;
+  const era = Number.isFinite(decade) ? `, styled to feel like the ${decade}s` : "";
+
+  return (
+    `Cinematic widescreen key art for a Tamil ${genreText} film titled "${movie.MovieName}". ` +
+    `${MOODS[moodKey]}${era}. South Indian setting, dramatic lighting, rich colour grade, ` +
+    `painterly concept art, wide composition with empty space on the left. ` +
+    `No text, no letters, no logos, no watermark, no recognisable real people.`
+  );
+}
+
+export function slideImageUrl(movie: SlideSource, w = 1280, h = 720): string {
+  const prompt = encodeURIComponent(slidePrompt(movie));
+  const seed = hash(movie.MovieName) % 1_000_000;
+  return `https://image.pollinations.ai/prompt/${prompt}?width=${w}&height=${h}&nologo=true&model=flux&seed=${seed}`;
+}

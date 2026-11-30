@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import SearchBox from "./SearchBox";
 
 export default function Navbar({
@@ -13,26 +14,43 @@ export default function Navbar({
   const [solid, setSolid] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 30);
+    const onScroll = () => setSolid(window.scrollY > 40);
     onScroll();
-    window.addEventListener("scroll", onScroll);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 px-6 py-4 transition-colors duration-300 sm:px-12 ${
-        solid ? "bg-[#141414]" : "bg-linear-to-b from-black/90 to-transparent"
-      }`}
-    >
-      <div className="flex items-center justify-between gap-4">
+    <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
+      <div
+        className={`mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border px-4 py-2.5 backdrop-blur-xl transition-all duration-300 sm:px-6 ${
+          solid
+            ? "border-white/10 bg-[#0b0b14]/95 shadow-2xl shadow-black/50"
+            : "border-white/10 bg-[#0b0b14]/50"
+        }`}
+      >
+        {/* TamilFlix Logo */}
         <button
           onClick={onHome}
-          className="text-2xl font-black tracking-tight text-[#E50914] sm:text-3xl"
+          aria-label="TamilFlix home"
+          className="flex shrink-0 items-center overflow-hidden transition-transform duration-300 hover:scale-[1.03]"
         >
-          TAMILFLIX
+          <Image
+            src="/tamilflix-logo.png"
+            alt="TamilFlix"
+            width={600}
+            height={300}
+            priority
+            unoptimized
+            className="h-12 w-[150px] object-cover object-left sm:h-14 sm:w-[180px]"
+          />
         </button>
-        <SearchBox onSelect={onSelect} />
+
+        {/* Movie Search */}
+        <div className="ml-auto min-w-0 flex-1 max-w-md">
+          <SearchBox onSelect={onSelect} />
+        </div>
       </div>
     </header>
   );

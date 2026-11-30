@@ -11,6 +11,7 @@ export default function SearchBox({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Movie[]>([]);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,6 +22,7 @@ export default function SearchBox({
     const t = setTimeout(async () => {
       try {
         setResults(await searchMovies(query));
+        setActive(0);
       } catch {
         setResults([]);
       }
@@ -43,15 +45,30 @@ export default function SearchBox({
     onSelect(name);
   };
 
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((a) => Math.min(a + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === "Enter" && results[active]) {
+      pick(results[active].MovieName);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  }
+
   return (
-    <div ref={box} className="relative w-full max-w-xs sm:max-w-sm">
-      <div className="flex items-center gap-2 rounded border border-white/40 bg-black/70 px-3 py-2 focus-within:border-white">
+    <div ref={box} className="relative w-full max-w-[13rem] sm:max-w-xs">
+      <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 transition focus-within:border-[var(--color-saffron)]/70 focus-within:bg-white/10">
         <svg
           viewBox="0 0 24 24"
-          className="h-5 w-5 shrink-0 text-white"
+          className="h-4 w-4 shrink-0 text-[var(--color-muted)]"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
+          strokeLinecap="round"
         >
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
@@ -63,24 +80,28 @@ export default function SearchBox({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && results[0]) pick(results[0].MovieName);
-          }}
+          onKeyDown={onKeyDown}
           placeholder="Search Tamil movies"
-          className="w-full bg-transparent text-sm text-white outline-none placeholder:text-neutral-400"
+          aria-label="Search Tamil movies"
+          className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[var(--color-subtle)]"
         />
       </div>
 
       {open && results.length > 0 && (
-        <ul className="absolute right-0 z-50 mt-2 w-full overflow-hidden rounded border border-white/10 bg-[#181818] shadow-2xl">
-          {results.map((m) => (
+        <ul className="glass-strong absolute right-0 mt-3 w-full min-w-[15rem] overflow-hidden rounded-2xl p-1.5 shadow-2xl shadow-black/50">
+          {results.map((m, i) => (
             <li
               key={m.MovieName}
+              onMouseEnter={() => setActive(i)}
               onClick={() => pick(m.MovieName)}
-              className="flex cursor-pointer items-center justify-between px-4 py-2.5 text-sm hover:bg-[#2a2a2a]"
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
+                i === active ? "bg-white/10" : ""
+              }`}
             >
-              <span className="font-medium">{m.MovieName}</span>
-              <span className="text-xs text-neutral-400">{m.Year}</span>
+              <span className="truncate font-medium">{m.MovieName}</span>
+              <span className="shrink-0 text-xs text-[var(--color-muted)]">
+                {m.Year}
+              </span>
             </li>
           ))}
         </ul>
